@@ -114,12 +114,11 @@ export const authService = {
         };
     },
 
-    // ✅ OTPScreen appelle authService.resendOTP(phone, countryCode)
-    resendOTP: async (phone_number: string, country_code: string): Promise<OTPResponse> => {
+    // ✅ OTPScreen appelle authService.resendOTP(sessionKey, phone, countryCode)
+    // Le backend /auth/resend/ attend { session_key }. phone/country ne servent qu'au mock.
+    resendOTP: async (session_key: string, phone_number: string, country_code: string): Promise<OTPResponse> => {
         if (!APP_MODE.USE_MOCK) {
-            // backend : il attend session_key normalement -> à adapter selon ton backend réel
-            // ici on simule en renvoyant un nouveau session_key
-            const res = await apiClient.post('/api/accounts/auth/resend/', { session_key: 'TODO' });
+            const res = await apiClient.post('/api/accounts/auth/resend/', { session_key });
             return res.data;
         }
 

@@ -5,6 +5,13 @@ import { ENV } from '@/config/env';
 const ACCESS_TOKEN_KEY = '@alsax_access_token';
 const REFRESH_TOKEN_KEY = '@alsax_refresh_token';
 
+// Génère une clé d'idempotence unique (pas besoin de force cryptographique :
+// il s'agit d'un identifiant de déduplication de requête).
+const genIdempotencyKey = () =>
+    `idem_${Date.now()}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
+
+const MUTATING_METHODS = ['post', 'put', 'patch'];
+
 export const apiClient: AxiosInstance = axios.create({
     baseURL: ENV.API_BASE_URL,
     timeout: 30000,
@@ -24,6 +31,14 @@ apiClient.interceptors.request.use(async (config) => {
     }
     config.headers = config.headers ?? {};
     config.headers.Accept = 'application/json';
+
+    // Idempotence : sur les requêtes mutantes, on attache une clé si absente.
+    // Le guard "if absent" préserve la clé lors d'un rejeu après refresh de token
+    // (l'intercepteur est ré-exécuté mais l'en-tête existe déjà) -> pas de double dépôt.
+    const method = (config.method || '').toLowerCase();
+    if (MUTATING_METHODS.includes(method) && !config.headers['Idempotency-Key']) {
+        config.headers['Idempotency-Key'] = genIdempotencyKey();
+    }
     return config;
 });
 

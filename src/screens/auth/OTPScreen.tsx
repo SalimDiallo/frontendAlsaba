@@ -144,7 +144,7 @@ const OTPScreen: React.FC<OTPScreenProps> = ({ navigation, route }) => {
     if (resendTimer > 0) return;
 
     try {
-      const response = await authService.resendOTP(phoneNumber, countryCode);
+      const response = await authService.resendOTP(currentSessionKey, phoneNumber, countryCode);
       setCurrentSessionKey(response.session_key);
       setResendTimer(APP_CONFIG.OTP_RESEND_DELAY);
       setRemainingAttempts(3);
